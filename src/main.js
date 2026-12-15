@@ -317,7 +317,6 @@ function startLevel(index) {
   lastScore = -1;
   game.startLevel(index);
   updateTouchVisibility();
-  updateHud(game.hudSnapshot());
 }
 
 function restartLevel() {
@@ -328,7 +327,6 @@ function restartLevel() {
   lastScore = -1;
   game.restartLevel();
   updateTouchVisibility();
-  updateHud(game.hudSnapshot());
 }
 
 function pauseGame() {
