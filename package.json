@@ -1,0 +1,13 @@
+{
+  "name": "emberwisp",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Emberwisp — a hand-crafted 2D action platformer running in the browser.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "start": "node server.js"
+  }
+}
