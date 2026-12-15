@@ -194,7 +194,7 @@ export class Renderer {
   }
 
   drawGlow(x, y, r, rgb, alpha = 1) {
-    if (!this.glowEnabled || alpha <= 0.01) return;
+    if (!this.glowEnabled || alpha <= 0.01 || !rgb || typeof rgb !== 'string') return;
     const ctx = this.ctx;
     const op = ctx.globalCompositeOperation;
     const pa = ctx.globalAlpha;

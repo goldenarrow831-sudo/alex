@@ -572,6 +572,8 @@ function drawMenuBackdrop(t) {
 let frameLast = 0;
 let menuT = 0;
 function frame(now) {
+  // Schedule the next frame first so a single bad frame can never freeze the loop.
+  requestAnimationFrame(frame);
   const dt = frameLast ? Math.min(0.05, Math.max(0, (now - frameLast) / 1000)) : 0;
   frameLast = now;
   if (inGame) {
@@ -580,7 +582,6 @@ function frame(now) {
     menuT += dt;
     drawMenuBackdrop(menuT);
   }
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 touchEl.addEventListener('pointerdown', () => {

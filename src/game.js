@@ -482,7 +482,7 @@ export class Game {
         const life = 0.26;
         this.addParticle({
           type: 'spark', x: b.x, y: b.y, vx: -b.vx * 0.08 + rnd(30) - 15, vy: -b.vy * 0.08 + rnd(40) - 20,
-          life, maxLife: life, size: 3.4, color: 'rgb(255,150,96)', grav: 0,
+          life, maxLife: life, size: 3.4, color: 'rgb(255,150,96)', rgb: '255,150,96', grav: 0,
         });
       }
       let dead = b.life <= 0 || b.x < 20 || b.x > lv.width - 20 || b.y < -40 || b.y > WORLD_H + 40;
@@ -763,7 +763,7 @@ export class Game {
       const life = 0.28 + rnd(0.32);
       this.addParticle({
         type: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30,
-        life, maxLife: life, size: 1.8 + rnd(2.6), color: `rgb(${rgb})`, grav: 420,
+        life, maxLife: life, size: 1.8 + rnd(2.6), color: `rgb(${rgb})`, rgb, grav: 420,
       });
     }
   }
