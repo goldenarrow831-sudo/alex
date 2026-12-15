@@ -622,6 +622,14 @@ window.addEventListener('resize', () => {
 });
 
 // ---------------------------------------------------------------- boot
+// Debug handle (used by automated playtests to inspect live game state).
+window.__EMBER_DEBUG__ = {
+  game,
+  renderer,
+  input,
+  get screen() { return currentScreen; },
+  get save() { return save; },
+};
 
 syncAudio();
 refreshMenuProgress();
