@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#07060f" />
+    <meta name="description" content="Emberwisp — a hand-crafted 2D action platformer: guide a lantern-bearing wisp through five veiled realms." />
+    <title>Emberwisp — Keeper of the Veil</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120d24'/%3E%3Ccircle cx='32' cy='34' r='15' fill='%23ffb757'/%3E%3Ccircle cx='32' cy='34' r='8' fill='%23fff3c4'/%3E%3Cpath d='M32 6c6 7 8 11 8 15H24c0-4 2-8 8-15z' fill='%23ff7a59'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" aria-label="Emberwisp game canvas"></canvas>
+      <div id="cinema-bars" aria-hidden="true"><span class="bar top"></span><span class="bar bottom"></span></div>
+
+      <!-- HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-block hud-left">
+          <div class="hud-level">
+            <span id="hud-level-index">I</span>
+            <span id="hud-level-name">Twilight Grove</span>
+          </div>
+          <div id="hud-hearts" class="hearts" aria-label="Health"></div>
+        </div>
+        <div class="hud-block hud-center">
+          <div id="hud-banner" class="hud-banner"></div>
+        </div>
+        <div class="hud-block hud-right">
+          <div class="hud-stat">
+            <span class="hud-stat-label">Embers</span>
+            <span id="hud-orbs" class="hud-stat-value">0/0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-stat-label">Score</span>
+            <span id="hud-score" class="hud-stat-value">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-stat-label">Time</span>
+            <span id="hud-time" class="hud-stat-value">0:00</span>
+          </div>
+          <button id="btn-pause" class="icon-btn" aria-label="Pause game" title="Pause (Esc)">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Touch controls -->
+      <div id="touch" class="hidden" aria-hidden="false">
+        <div class="touch-cluster touch-move">
+          <button class="tbtn t-left" data-key="left" aria-label="Move left">
+            <svg viewBox="0 0 24 24" width="30" height="30"><path d="M15 5l-8 7 8 7z" fill="currentColor"/></svg>
+          </button>
+          <button class="tbtn t-right" data-key="right" aria-label="Move right">
+            <svg viewBox="0 0 24 24" width="30" height="30"><path d="M9 5l8 7-8 7z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div class="touch-cluster touch-actions">
+          <button class="tbtn t-dash" data-key="dash" aria-label="Dash">
+            <svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 7h9l-3 5h6l-9 6 3-6H3zm12-3h6l-3 4h3l-5 5 2-4h-3z" fill="currentColor"/></svg>
+          </button>
+          <button class="tbtn t-jump" data-key="jump" aria-label="Jump">
+            <svg viewBox="0 0 24 24" width="32" height="32"><path d="M12 4l7 8h-4v8h-6v-8H5z" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Screens -->
+      <div id="overlay">
+        <!-- MAIN MENU -->
+        <section id="screen-menu" class="screen active">
+          <div class="menu-embers" aria-hidden="true"></div>
+          <div class="brand">
+            <div class="brand-kicker">A Lantern in the Dark</div>
+            <h1 class="game-title">EMBERWISP</h1>
+            <div class="brand-sub">KEEPER OF THE VEIL</div>
+          </div>
+          <nav class="menu-buttons" aria-label="Main menu">
+            <button class="btn btn-primary btn-lg" data-action="play">Play</button>
+            <button class="btn" data-action="levels">Level Select</button>
+            <button class="btn" data-action="settings">Settings</button>
+            <button class="btn" data-action="controls">How to Play</button>
+          </nav>
+          <div class="menu-progress">
+            <span id="menu-progress-text">No realms yet restored</span>
+          </div>
+          <footer class="menu-footer">Keyboard + Touch &middot; Progress saved automatically</footer>
+        </section>
+
+        <!-- LEVEL SELECT -->
+        <section id="screen-levels" class="screen">
+          <header class="screen-head">
+            <h2>Choose a Realm</h2>
+            <p class="screen-sub">Restore the veiled lanterns to unlock the path onward.</p>
+          </header>
+          <div id="level-grid" class="level-grid"></div>
+          <div class="screen-actions">
+            <button class="btn" data-action="menu">Back</button>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="screen-settings" class="screen">
+          <header class="screen-head">
+            <h2>Settings</h2>
+            <p class="screen-sub">Tune the sound and feel of your journey.</p>
+          </header>
+          <div class="panel settings-panel">
+            <label class="setting-row" for="set-music">
+              <span class="setting-label">Music Volume</span>
+              <input type="range" id="set-music" min="0" max="100" step="1" value="65" />
+              <output id="set-music-out">65%</output>
+            </label>
+            <label class="setting-row" for="set-sfx">
+              <span class="setting-label">Sound Effects</span>
+              <input type="range" id="set-sfx" min="0" max="100" step="1" value="80" />
+              <output id="set-sfx-out">80%</output>
+            </label>
+            <label class="setting-row" for="set-fx">
+              <span class="setting-label">Visual Effects</span>
+              <input type="range" id="set-fx" min="0" max="100" step="10" value="100" />
+              <output id="set-fx-out">100%</output>
+            </label>
+            <label class="setting-row setting-toggle" for="set-shake">
+              <span class="setting-label">Screen Shake</span>
+              <input type="checkbox" id="set-shake" checked />
+              <span class="toggle-pill"></span>
+            </label>
+            <label class="setting-row setting-toggle" for="set-glow">
+              <span class="setting-label">Glow Lighting</span>
+              <input type="checkbox" id="set-glow" checked />
+              <span class="toggle-pill"></span>
+            </label>
+            <div class="setting-row setting-actions">
+              <span class="setting-label">Saved Progress</span>
+              <button class="btn btn-small btn-danger" data-action="reset-progress">Reset Progress</button>
+            </div>
+          </div>
+          <div class="screen-actions">
+            <button class="btn btn-primary" data-action="settings-back">Done</button>
+          </div>
+        </section>
+
+        <!-- CONTROLS / HOW TO PLAY -->
+        <section id="screen-controls" class="screen">
+          <header class="screen-head">
+            <h2>How to Play</h2>
+            <p class="screen-sub">Bend the light. Cross the veil.</p>
+          </header>
+          <div class="panel controls-panel">
+            <div class="control-group">
+              <h3>Keyboard</h3>
+              <ul class="key-list">
+                <li><span class="key">A</span><span class="key">D</span> or <span class="key">←</span><span class="key">→</span><span>Move</span></li>
+                <li><span class="key">Space</span><span class="key">W</span><span class="key">↑</span><span>Jump &amp; Double Jump</span></li>
+                <li><span class="key">Shift</span><span class="key">X</span><span>Light Dash</span></li>
+                <li><span class="key">Esc</span><span class="key">P</span><span>Pause</span></li>
+                <li><span class="key">R</span><span>Restart level</span></li>
+              </ul>
+            </div>
+            <div class="control-group">
+              <h3>Touch</h3>
+              <ul class="key-list">
+                <li><span class="key">◀</span><span class="key">▶</span><span>Move</span></li>
+                <li><span class="key">⬆</span><span>Jump &amp; Double Jump (hold for height)</span></li>
+                <li><span class="key">⚡</span><span>Light Dash</span></li>
+              </ul>
+            </div>
+            <div class="control-group tips">
+              <h3>Field Notes</h3>
+              <ul class="notes-list">
+                <li>Collect <b>ember motes</b> to raise your score; chaining them builds a combo.</li>
+                <li>Stomp shades from above or cut through them with a <b>light dash</b>.</li>
+                <li>Lantern posts are <b>checkpoints</b> — they relight you when you fall.</li>
+                <li>Thorns, pits and shade bolts drain a heart. You carry three.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="screen-actions">
+            <button class="btn" data-action="menu">Back</button>
+          </div>
+        </section>
+
+        <!-- PAUSE -->
+        <section id="screen-pause" class="screen screen-dim">
+          <div class="modal">
+            <h2 class="modal-title">Paused</h2>
+            <p id="pause-sub" class="screen-sub">The lantern waits.</p>
+            <nav class="menu-buttons">
+              <button class="btn btn-primary" data-action="resume">Resume</button>
+              <button class="btn" data-action="restart">Restart Level</button>
+              <button class="btn" data-action="pause-settings">Settings</button>
+              <button class="btn" data-action="quit">Quit to Menu</button>
+            </nav>
+          </div>
+        </section>
+
+        <!-- GAME OVER -->
+        <section id="screen-over" class="screen screen-dim">
+          <div class="modal">
+            <h2 class="modal-title danger">The Light Gutters Out</h2>
+            <p id="over-sub" class="screen-sub">The veil claims another spark.</p>
+            <div class="stat-grid" id="over-stats"></div>
+            <nav class="menu-buttons">
+              <button class="btn btn-primary" data-action="restart">Try Again</button>
+              <button class="btn" data-action="levels">Level Select</button>
+              <button class="btn" data-action="quit">Main Menu</button>
+            </nav>
+          </div>
+        </section>
+
+        <!-- LEVEL COMPLETE -->
+        <section id="screen-complete" class="screen screen-dim">
+          <div class="modal">
+            <div class="complete-stars" id="complete-stars"></div>
+            <h2 class="modal-title gold">Veil Lifted</h2>
+            <p id="complete-sub" class="screen-sub">The lantern burns brighter.</p>
+            <div class="stat-grid" id="complete-stats"></div>
+            <nav class="menu-buttons">
+              <button class="btn btn-primary" data-action="next-level" id="btn-next-level">Next Realm</button>
+              <button class="btn" data-action="restart">Replay</button>
+              <button class="btn" data-action="levels">Level Select</button>
+            </nav>
+          </div>
+        </section>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
