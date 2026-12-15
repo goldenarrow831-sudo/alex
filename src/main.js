@@ -2,7 +2,7 @@
 import './style.css';
 import { Input } from './input.js';
 import { AudioEngine } from './audio.js';
-import { Renderer } from './render.js';
+import { Renderer, THEMES } from './render.js';
 import { Game } from './game.js';
 import { LEVELS, ROMAN, MENU_MOOD } from './levels.js';
 import { loadSave, writeSave } from './storage.js';
@@ -554,6 +554,35 @@ input.onRestart = () => {
 // Keyboard "Enter/Space" on focused menu is handled natively by <button>.
 
 input.bindTouch(touchEl);
+
+// ------------------------------------------------------------- frame loop
+// Single rAF loop: drives gameplay via Game.tick(), which also renders every
+// frame (including paused / game-over / complete states). While no level is
+// active, an animated parallax backdrop plays behind the menu screens.
+const menuTheme = THEMES[LEVELS[0].theme] || Object.values(THEMES)[0];
+const menuCam = { x: 0, y: 0 };
+function drawMenuBackdrop(t) {
+  renderer.begin(menuTheme);
+  renderer.drawSky(menuTheme, menuCam, t);
+  renderer.drawLayers(menuTheme, menuCam, t);
+  renderer.drawAmbient(menuTheme, menuCam, t);
+  renderer.drawForeground(menuTheme, menuCam, t);
+  renderer.end(menuTheme);
+}
+let frameLast = 0;
+let menuT = 0;
+function frame(now) {
+  const dt = frameLast ? Math.min(0.05, Math.max(0, (now - frameLast) / 1000)) : 0;
+  frameLast = now;
+  if (inGame) {
+    game.tick(dt);
+  } else {
+    menuT += dt;
+    drawMenuBackdrop(menuT);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 touchEl.addEventListener('pointerdown', () => {
   audio.unlock();
   updateTouchVisibility();
@@ -593,7 +622,7 @@ window.addEventListener('resize', () => {
 });
 
 // ---------------------------------------------------------------- boot
-syncSettingsUI();
+
 syncAudio();
 refreshMenuProgress();
 renderLevelGrid();

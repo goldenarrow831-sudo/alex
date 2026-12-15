@@ -154,6 +154,14 @@ export class Game {
     if (this.level) this.audio.startMusic(this.level.music);
   }
 
+  stop() {
+    this.state = 'idle';
+    this.level = null;
+    this.input.enabled = false;
+    this.input.releaseAll();
+    this.audio.stopMusic();
+  }
+
   // --------------------------------------------------------------- main tick
   tick(dtRaw) {
     const dt = Math.min(0.05, Math.max(0, dtRaw || 0));
